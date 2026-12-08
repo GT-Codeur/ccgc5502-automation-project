@@ -1,0 +1,18 @@
+# ---------- Terraform ----------
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# NOTE: .terraform.lock.hcl IS committed (it pins provider versions)
+
+# ---------- Ansible ----------
+*.retry
+ansible/keys/*
+!ansible/keys/.gitkeep
+ansible/roles/webserver-*/files/vm*.html
