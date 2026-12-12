@@ -1,0 +1,8 @@
+---
+- name: Append test block lines to {{ profile_file }}
+  ansible.builtin.lineinfile:
+    path: "{{ profile_file }}"
+    line: "{{ item }}"
+    insertafter: EOF
+    state: present
+  loop: "{{ profile_lines }}"

@@ -1,0 +1,5 @@
+- name: Fix end-of-life CentOS 8 repositories
+  ansible.builtin.include_tasks: repos.yml
+  when:
+    - ansible_distribution == 'CentOS'
+    - ansible_distribution_major_version == '8'

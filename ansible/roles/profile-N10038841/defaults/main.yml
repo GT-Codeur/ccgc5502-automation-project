@@ -1,0 +1,6 @@
+profile_file: /etc/profile
+profile_username: germainteg
+profile_tmout: 1500
+profile_lines:
+  - "#Test block added by Ansible......{{ profile_username }}"
+  - "export TMOUT={{ profile_tmout }}"

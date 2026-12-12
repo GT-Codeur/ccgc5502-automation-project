@@ -1,0 +1,6 @@
+---
+- name: Configure Linux web servers (CCGC 5502 Automation Project)
+  hosts: linux
+  become: true
+  roles:
+    - profile-N10038841

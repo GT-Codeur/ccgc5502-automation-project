@@ -1,0 +1,14 @@
+---
+- name: Disable retired OpenLogic (Azure) repositories
+  ansible.builtin.replace:
+    path: "/etc/yum.repos.d/{{ item }}"
+    regexp: '^enabled=1'
+    replace: 'enabled=0'
+  loop: "{{ centos_disabled_repo_files }}"
+
+- name: Point CentOS 8 repositories to the vault archive
+  ansible.builtin.replace:
+    path: "/etc/yum.repos.d/{{ item }}"
+    regexp: '^baseurl=http://mirror\.centos\.org/\$contentdir/\$releasever'
+    replace: 'baseurl={{ centos_vault_baseurl }}'
+  loop: "{{ centos_vault_repo_files }}"
