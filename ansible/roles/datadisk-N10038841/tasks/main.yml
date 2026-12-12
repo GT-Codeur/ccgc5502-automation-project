@@ -1,0 +1,59 @@
+---
+- name: Wait until the data disk is attached (any LUN)
+  ansible.builtin.find:
+    paths: "{{ datadisk_lun_dir }}"
+    patterns: '^lun[0-9]+$'
+    use_regex: true
+    file_type: link
+  register: datadisk_luns
+  until: datadisk_luns.matched > 0
+  retries: "{{ datadisk_wait_retries }}"
+  delay: "{{ datadisk_wait_delay }}"
+
+- name: Resolve the real block device behind the discovered LUN link
+  ansible.builtin.stat:
+    path: "{{ datadisk_luns.files | map(attribute='path') | sort | first }}"
+  register: datadisk_link
+
+- name: Remember the real device path (e.g. /dev/sdc)
+  ansible.builtin.set_fact:
+    datadisk_real_device: "{{ datadisk_link.stat.lnk_source }}"
+
+- name: Create the partitions
+  community.general.parted:
+    device: "{{ datadisk_real_device }}"
+    label: "{{ datadisk_label }}"
+    number: "{{ item.number }}"
+    part_start: "{{ item.start }}"
+    part_end: "{{ item.end }}"
+    state: present
+  loop: "{{ datadisk_partitions }}"
+  loop_control:
+    label: "partition {{ item.number }} ({{ item.start }} - {{ item.end }})"
+
+- name: Create the filesystems
+  community.general.filesystem:
+    dev: "{{ datadisk_real_device }}{{ item.number }}"
+    fstype: "{{ item.fstype }}"
+  loop: "{{ datadisk_partitions }}"
+  loop_control:
+    label: "{{ datadisk_real_device }}{{ item.number }} -> {{ item.fstype }}"
+
+- name: Read the UUID of each new filesystem
+  ansible.builtin.command: "blkid -s UUID -o value {{ datadisk_real_device }}{{ item.number }}"
+  register: datadisk_uuids
+  changed_when: false
+  loop: "{{ datadisk_partitions }}"
+  loop_control:
+    label: "{{ datadisk_real_device }}{{ item.number }}"
+
+- name: Mount the filesystems persistently (writes /etc/fstab)
+  ansible.posix.mount:
+    path: "{{ item.item.mount }}"
+    src: "UUID={{ item.stdout }}"
+    fstype: "{{ item.item.fstype }}"
+    opts: "{{ datadisk_mount_opts }}"
+    state: mounted
+  loop: "{{ datadisk_uuids.results }}"
+  loop_control:
+    label: "{{ item.item.mount }}"

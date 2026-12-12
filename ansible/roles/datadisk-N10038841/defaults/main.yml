@@ -1,0 +1,13 @@
+---
+# Data disk discovery (Azure stable links, LUN-agnostic)
+datadisk_lun_dir: /dev/disk/azure/scsi1
+datadisk_wait_retries: 30
+datadisk_wait_delay: 10
+
+# Partitioning and mounting
+datadisk_label: gpt
+datadisk_mount_opts: defaults,nofail
+
+datadisk_partitions:
+  - { number: 1, start: "1MiB", end: "4GiB", fstype: xfs,  mount: /xfs }
+  - { number: 2, start: "4GiB", end: "9GiB", fstype: ext4, mount: /ext4 }
