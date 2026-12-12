@@ -167,7 +167,8 @@ module "loadbalancer-N10038841" {
   linux_nic_ids       = module.vmlinux-N10038841.linux_nic_ids
   linux_ip_conf_names = module.vmlinux-N10038841.linux_ip_conf_names
 
-  dns_label_suffix = random_string.dns_suffix.result
+  dns_label_suffix     = random_string.dns_suffix.result
+  lb_domain_name_label = "lb-8841-${random_string.dns_suffix.result}"
 
   tags = local.tags
 }

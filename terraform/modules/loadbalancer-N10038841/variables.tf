@@ -20,3 +20,8 @@ variable "dns_label_suffix" {}
 variable "tags" {
   type = map(string)
 }
+
+variable "lb_domain_name_label" {
+  description = "DNS label of the load balancer public IP (gives <label>.<region>.cloudapp.azure.com)"
+  type        = string
+}

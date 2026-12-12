@@ -3,12 +3,10 @@ resource "azurerm_public_ip" "lb_public_ip" {
   location            = var.location
   resource_group_name = var.resource_group_name
 
+  domain_name_label = var.lb_domain_name_label
+
   allocation_method = "Static"
   sku               = "Standard"
-
-  domain_name_label = lower(
-    "linux-lb-${var.dns_label_suffix}"
-  )
 
   tags = var.tags
 }

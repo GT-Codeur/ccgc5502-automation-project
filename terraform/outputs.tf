@@ -61,3 +61,8 @@ output "load_balancer_name" {
 output "postgresql_server_name" {
   value = module.database-N10038841.postgresql_server_name
 }
+
+output "load_balancer_fqdn" {
+  description = "Public FQDN of the load balancer (Phase V browser test)"
+  value       = module.loadbalancer-N10038841.lb_fqdn
+}
