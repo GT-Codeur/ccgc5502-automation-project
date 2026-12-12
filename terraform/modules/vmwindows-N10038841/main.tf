@@ -13,7 +13,8 @@ resource "azurerm_windows_virtual_machine" "windows_vm" {
   # Iterates over the windows_name map variable
   count = var.nb_count
 
-  name                = "windows-vm-${count.index + 1}"
+  name = "windows-vm-${count.index + 1}-8841"
+  # Windows limits computer_name to 15 characters, so it differs from the VM name
   computer_name       = "windowsvm${count.index + 1}"
   location            = var.location
   resource_group_name = var.resource_group_name
