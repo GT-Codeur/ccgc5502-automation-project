@@ -1,0 +1,20 @@
+---
+# Apache (names depend on the OS family → portable role)
+webserver_package: "{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"
+webserver_service: "{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"
+webserver_docroot: /var/www/html
+webserver_index_mode: "0444"
+
+# Pages generated on the automation server (b)
+webserver_local_dir: "{{ role_path }}/files"
+webserver_page_name: "vm{{ groups['linux'].index(inventory_hostname) + 1 }}.html"
+
+# CentOS 8 is EOL: redirect official repos to the vault, disable the retired Azure mirror
+centos_vault_baseurl: "http://vault.centos.org/$contentdir/$releasever"   # ← set from Step 0
+centos_vault_repo_files:
+  - CentOS-AppStream.repo
+  - CentOS-Base.repo
+  - CentOS-Extras.repo
+centos_disabled_repo_files:
+  - OpenLogicCentOS.repo
+  - OpenLogic.repo

@@ -1,5 +1,56 @@
+---
 - name: Fix end-of-life CentOS 8 repositories
   ansible.builtin.include_tasks: repos.yml
   when:
     - ansible_distribution == 'CentOS'
     - ansible_distribution_major_version == '8'
+
+- name: Install the Apache web server
+  ansible.builtin.package:
+    name: "{{ webserver_package }}"
+    state: present
+  notify: Start Apache
+
+- name: Ensure the local pages directory exists on the automation server
+  ansible.builtin.file:
+    path: "{{ webserver_local_dir }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Create {{ webserver_page_name }} on the automation server with the node FQDN
+  ansible.builtin.template:
+    src: vm.html.j2
+    dest: "{{ webserver_local_dir }}/{{ webserver_page_name }}"
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+
+- name: Copy {{ webserver_page_name }} to the node as index.html (read-only 0444)
+  ansible.builtin.copy:
+    src: "{{ webserver_local_dir }}/{{ webserver_page_name }}"
+    dest: "{{ webserver_docroot }}/index.html"
+    owner: root
+    group: root
+    mode: "{{ webserver_index_mode }}"
+  notify: Start Apache
+
+- name: Ensure Apache starts automatically at boot
+  ansible.builtin.service:
+    name: "{{ webserver_service }}"
+    enabled: true
+
+- name: Collect service facts (to detect firewalld)
+  ansible.builtin.service_facts:
+
+- name: Allow HTTP through firewalld when it is running
+  ansible.posix.firewalld:
+    service: http
+    permanent: true
+    immediate: true
+    state: enabled
+  when:
+    - "'firewalld.service' in ansible_facts.services"
+    - ansible_facts.services['firewalld.service'].state == 'running'
