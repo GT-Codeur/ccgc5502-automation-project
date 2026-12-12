@@ -1,0 +1,44 @@
+---
+- name: Ensure the required groups exist
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ [user_group] + user_extra_groups }}"
+
+- name: Create users, add them to groups and generate SSH keys (no passphrase)
+  ansible.builtin.user:
+    name: "{{ item }}"
+    shell: "{{ user_shell }}"
+    groups: "{{ [user_group] + user_extra_groups }}"
+    append: true
+    generate_ssh_key: true
+    ssh_key_type: "{{ user_ssh_key_type }}"
+    ssh_key_bits: "{{ user_ssh_key_bits }}"
+    ssh_key_file: .ssh/id_rsa
+    state: present
+  loop: "{{ user_names }}"
+  register: user_results
+
+- name: Authorize each user's own public key for SSH login
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_public_key }}"
+    state: present
+  loop: "{{ user_results.results }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Download the private key of {{ user_key_download_user }} from VM1
+  ansible.builtin.fetch:
+    src: "/home/{{ user_key_download_user }}/.ssh/id_rsa"
+    dest: "{{ user_key_local_dir }}/{{ user_key_download_user }}_id_rsa"
+    flat: true
+  when: inventory_hostname == user_key_download_host
+
+- name: Restrict permissions on the downloaded private key
+  ansible.builtin.file:
+    path: "{{ user_key_local_dir }}/{{ user_key_download_user }}_id_rsa"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  when: inventory_hostname == user_key_download_host

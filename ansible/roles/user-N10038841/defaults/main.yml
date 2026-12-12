@@ -1,0 +1,16 @@
+---
+user_group: cloudadmins
+user_extra_groups:
+  - wheel
+user_names:
+  - user100
+  - user200
+  - user300
+user_shell: /bin/bash
+user_ssh_key_type: rsa
+user_ssh_key_bits: 4096
+
+# Private key download (requirement e)
+user_key_download_user: user100
+user_key_download_host: "{{ groups['linux'][0] }}"      # VM1 = first host of the inventory
+user_key_local_dir: "{{ playbook_dir }}/keys"
