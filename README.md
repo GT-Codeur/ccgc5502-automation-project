@@ -165,7 +165,7 @@ az storage container create --name tfstatefiles --account-name "$STATE_SA" --aut
 The role assignment can take a few minutes to take effect. If the last command is denied, wait and run it again.
 
 ### 5. Install the Ansible collections
-
+This is prerequiste to ensure that you have Ansible collections: community.general and ansible.posix installed. If there are already installed in you environment you can skip this step.
 ```bash
 ansible-galaxy collection install -r ansible/requirements.yml
 ```
