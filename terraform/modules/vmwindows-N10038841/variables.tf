@@ -40,3 +40,8 @@ variable "antimalware_publisher" {}
 variable "antimalware_type" {}
 variable "antimalware_type_handler_version" {}
 variable "dns_label_suffix" {}
+
+variable "prefix" {
+  description = "Last 4 digits of the Humber ID, prepended to every resource name"
+  type        = string
+}

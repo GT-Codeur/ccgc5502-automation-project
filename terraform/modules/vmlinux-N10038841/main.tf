@@ -2,6 +2,8 @@ resource "azurerm_availability_set" "avset" {
   name                = var.linux_avs
   location            = var.location
   resource_group_name = var.resource_group
+
+  tags = var.tags
 }
 
 resource "azurerm_public_ip" "linux_pip" {

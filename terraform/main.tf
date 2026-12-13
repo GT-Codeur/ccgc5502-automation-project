@@ -1,7 +1,10 @@
 locals {
+  prefix   = "N10038841"
+  location = "indiasouthcentral"
+
   tags = {
     Project        = "CCGC 5502 Automation Project"
-    Name           = "Germain.Tegomo"
+    Name           = "germain.tegomo"
     ExpirationDate = "2028-12-31"
     Environment    = "Lab"
   }
@@ -41,28 +44,36 @@ resource "random_string" "dns_suffix" {
 module "rgroup-N10038841" {
   source              = "./modules/rgroup-N10038841"
   resource_group_name = "rgroup-N10038841"
-  location            = "indiasouthcentral"
+  location            = local.location
+  tags                = local.tags
 }
 
 module "network-N10038841" {
   resource_group_name = module.rgroup-N10038841.resource_group_name
-  location            = "indiasouthcentral"
+  location            = local.location
   source              = "./modules/network-N10038841"
 
-  virtual_network_name          = "N10038841-VNET"
-  subnet_name                   = "N10038841-SUBNET"
-  sg_name                       = "N10038841-nsg"
+  virtual_network_name          = "${local.prefix}-VNET"
+  subnet_name                   = "${local.prefix}-SUBNET"
+  sg_name                       = "${local.prefix}-nsg"
   virtual_network_address_space = ["10.0.0.0/16"]
   subnet_address_space          = ["10.0.1.0/24"]
+  nsg_rules = {
+    ssh   = { priority = 100, port = "22" }
+    http  = { priority = 200, port = "80" }
+    rdp   = { priority = 300, port = "3389" }
+    winrm = { priority = 400, port = "5985" }
+  }
+  tags = local.tags
 }
 
 module "common-N10038841" {
   source         = "./modules/common-N10038841"
-  location       = "indiasouthcentral"
+  location       = local.location
   resource_group = module.rgroup-N10038841.resource_group_name
 
-  log_ana_wps_name         = "N10038841-log-analytics-workspace"
-  vault_name               = "N10038841-recovery-vault"
+  log_ana_wps_name         = "${local.prefix}-log-analytics-workspace"
+  vault_name               = "${local.prefix}-recovery-vault"
   storage_account_name     = "storageaccountn10038841"
   account_replication_type = "LRS"
   account_tier             = "Standard"
@@ -72,7 +83,7 @@ module "common-N10038841" {
 
 module "vmlinux-N10038841" {
   resource_group             = module.rgroup-N10038841.resource_group_name
-  location                   = "indiasouthcentral"
+  location                   = local.location
   source                     = "./modules/vmlinux-N10038841"
   subnet_id                  = module.network-N10038841.subnet_id
   linux_admin_username       = "n10038841"
@@ -98,18 +109,22 @@ module "vmlinux-N10038841" {
   azure_monitor_type                   = "AzureMonitorLinuxAgent"
   azure_monitor_type_handler_version   = "1.22"
 
+  linux_private_key        = "/home/germainteg/.ssh/id_rsa"
+  ansible_dir              = abspath("${path.root}/../ansible")
+  ansible_playbook         = "N10038841-playbook.yml"
+  data_disk_attachment_ids = module.datadisk-N10038841.disk_attachment_ids
+
   storage_account_primary_blob_endpoint = (
     module.common-N10038841.storage_account_primary_blob_endpoint
   )
   sku       = module.common-N10038841.sku
   linux_vms = local.linux_vms
   tags      = local.tags
-
 }
 
 module "vmwindows-N10038841" {
   resource_group_name = module.rgroup-N10038841.resource_group_name
-  location            = "indiasouthcentral"
+  location            = local.location
   source              = "./modules/vmwindows-N10038841"
   subnet_id           = module.network-N10038841.subnet_id
   windows_avs         = "windows-availability-set"
@@ -134,6 +149,7 @@ module "vmwindows-N10038841" {
   )
   vm_size = "Standard_B2s"
   tags    = local.tags
+  prefix  = local.prefix
 
 }
 
@@ -150,7 +166,6 @@ module "datadisk-N10038841" {
 
   disk_size_gb = 10
 
-  depends_on = [module.vmlinux-N10038841, module.vmwindows-N10038841]
   vm_zones = concat(
     module.vmlinux-N10038841.linux_vm_zones,
     module.vmwindows-N10038841.windows_vm_zones
@@ -170,7 +185,8 @@ module "loadbalancer-N10038841" {
   dns_label_suffix     = random_string.dns_suffix.result
   lb_domain_name_label = "lb-8841-${random_string.dns_suffix.result}"
 
-  tags = local.tags
+  tags   = local.tags
+  prefix = local.prefix
 }
 
 module "database-N10038841" {
@@ -190,5 +206,6 @@ module "database-N10038841" {
 
   backup_retention_days = 7
 
-  tags = local.tags
+  tags   = local.tags
+  prefix = local.prefix
 }

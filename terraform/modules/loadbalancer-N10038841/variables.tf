@@ -25,3 +25,8 @@ variable "lb_domain_name_label" {
   description = "DNS label of the load balancer public IP (gives <label>.<region>.cloudapp.azure.com)"
   type        = string
 }
+
+variable "prefix" {
+  description = "Last 4 digits of the Humber ID, prepended to every resource name"
+  type        = string
+}

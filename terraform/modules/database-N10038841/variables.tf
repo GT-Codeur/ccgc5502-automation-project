@@ -50,3 +50,8 @@ variable "backup_retention_days" {
 variable "tags" {
   type = map(string)
 }
+
+variable "prefix" {
+  description = "Last 4 digits of the Humber ID, prepended to every resource name"
+  type        = string
+}
